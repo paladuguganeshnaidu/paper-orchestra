@@ -19,6 +19,16 @@ Acting like an orchestrated team of specialized agents, it handles outline gener
 - **Visuals Generation**: Generates plots and supports the inclusion of conceptual diagrams.
 - **LaTeX Automation**: Produces submission-ready LaTeX manuscripts adhering to target conference templates.
 
+## Personal workspace (recommended)
+
+The new browser interface accepts your NVIDIA API key directly, validates it, and runs the existing manuscript pipeline. No email or .env file is required. Enter actual research materials or load the sample, then download PDF and LaTeX results.
+
+Local (Python and LaTeX installed): `python -m streamlit run frontend/personal_app.py --server.address=127.0.0.1`.
+
+Docker: `docker build -t paper-orchestra-personal .`, then `docker run --rm -p 127.0.0.1:8501:8501 paper-orchestra-personal`.
+
+For hosting, the included Render blueprint uses a free Docker service. Set a strong private `APP_ACCESS_PASSWORD` in the Render dashboard before using it. The key is held in the server session and passed to the child process only; never commit it. Free hosting memory limits and restarts may interrupt lengthy paper generation. Results are temporary; download promptly. The workspace is designed for one trusted user, not public multi-tenant use. NVIDIA key validation does not guarantee all model endpoints, quotas, or final manuscript success.
+
 ## Installation
 
 1.  **Clone & Environment Setup**: Clone the repository and set up a Conda environment named `paper_orchestra` with Python 3.11, then install the required dependencies.
