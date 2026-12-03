@@ -51,12 +51,12 @@ def main():
     )
     parser.add_argument(
         "--writer_model_name",
-        default="gemini-3.1-pro-preview",
+        default="nvidia/nemotron-3-super-120b-a12b",
         help="LLM for writer and literature agents.",
     )
     parser.add_argument(
         "--reflection_model_name",
-        default="gemini-3.1-pro-preview",
+        default="nvidia/nemotron-3-super-120b-a12b",
         help="LLM for reflection agents.",
     )
     parser.add_argument(
@@ -72,7 +72,7 @@ def main():
     )
     parser.add_argument(
         "--plotting_model_name",
-        default="gemini-3.1-pro-preview",
+        default="nvidia/nemotron-3-super-120b-a12b",
         help="LLM for the plotting agent.",
     )
     parser.add_argument(
@@ -88,6 +88,19 @@ def main():
     )
 
     args = parser.parse_args()
+
+    from dotenv import load_dotenv
+    load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
+    selected_models = [args.writer_model_name, args.reflection_model_name]
+    if args.use_plotting:
+        selected_models.append(args.plotting_model_name)
+    if any(m.startswith("nvidia/") for m in selected_models) and not os.getenv("NVIDIA_API_KEY"):
+        parser.error("NVIDIA_API_KEY is required; set it in .env or your environment.")
+    if args.use_plotting and not (
+        os.getenv("GEMINI_API_KEY") or
+        (os.getenv("VERTEX_AI_PROJECT") and os.getenv("VERTEX_AI_LOCATION"))
+    ):
+        parser.error("Optional figure generation may require Gemini image generation; use --use_plotting false for NVIDIA-only operation.")
 
     if args.research_cutoff is None:
         args.research_cutoff = datetime.now().strftime("%Y-%m")

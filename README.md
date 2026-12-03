@@ -37,6 +37,7 @@ Acting like an orchestrated team of specialized agents, it handles outline gener
     # For example, if you want to use Gemini models, you need to specify either VERTEX_AI_PROJECT and VERTEX_AI_LOCATION, or GEMINI_API_KEY
     # If you want to use OpenAI models, you need to specify OPENAI_API_KEY
     
+    NVIDIA_API_KEY=your_nvidia_api_key
     SEMANTIC_SCHOLAR_API_KEY=your_semantic_scholar_api_key
     OPENAI_API_KEY=your_openai_api_key
     VERTEX_AI_PROJECT=your_vertex_ai_project
@@ -47,6 +48,21 @@ Acting like an orchestrated team of specialized agents, it handles outline gener
     SMTP_EMAIL=your_email
     SMTP_PASSWORD=your_password
     ```
+
+## NVIDIA NIM (default)
+
+Copy `.env.example` to `.env` and set `NVIDIA_API_KEY` from [NVIDIA Build](https://build.nvidia.com/).
+The default writer is `nvidia/nemotron-3-super-120b-a12b`; image inputs use `nvidia/nemotron-3.5-super-vl-120b-a12b`.
+NVIDIA uses an OpenAI-compatible endpoint, but no OpenAI API key is required.
+PDF inputs are converted to extracted text; scanned PDFs require OCR or page images.
+Literature discovery uses Semantic Scholar relevance search and retrieved metadata, not simulated Google Search.
+The Semantic Scholar key is optional but recommended for rate limits. Review citations manually.
+NVIDIA free endpoints have usage limits and may change; availability is not guaranteed.
+The optional figure-generation workflow still uses Gemini for generated diagrams; leave it disabled for NVIDIA-only operation.
+Existing Gemini model selections remain available.
+
+Run a credential-free adapter test: `python -m unittest discover -s tests`.
+Run a live text smoke test: `python scripts/nvidia_smoke.py`.
 
 ## Dataset
 
@@ -68,7 +84,7 @@ python paper_writing_cli.py \
   --raw_materials_dir /path_to_your_raw_materials/ \
   --latex_template_dir /path_to_your_latex_template/ \
   --output_dir /path_to_your_output_folder/ \
-  --use_plotting true
+  --use_plotting false
 ```
 
 ### Key Arguments

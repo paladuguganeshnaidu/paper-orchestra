@@ -142,7 +142,7 @@ def render_sidebar():
         except Exception as exception_object:
             st.sidebar.error(f"Error loading example: {exception_object}")
 
-    models = ["gemini-3.1-pro-preview", "gemini-3-flash-preview"]
+    models = ["nvidia/nemotron-3-super-120b-a12b", "nvidia/nemotron-3.5-super-vl-120b-a12b", "gemini-3.1-pro-preview", "gemini-3-flash-preview"]
     selected_model = st.sidebar.selectbox(
         "Select Model", models, disabled=st.session_state.locked
     )
@@ -156,10 +156,11 @@ def render_sidebar():
     enable_plotting = st.sidebar.selectbox(
         "Enable Figure Generation",
         plotting_options,
-        index=0,
+        index=1,
         disabled=st.session_state.locked,
     )
 
+    st.sidebar.caption("NVIDIA text/vision uses NVIDIA_API_KEY on the server. Optional generated diagrams require Gemini credentials.")
     st.sidebar.markdown(
         "Your Email (for notification) <span style='color:red'>*</span>",
         unsafe_allow_html=True,

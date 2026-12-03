@@ -335,7 +335,7 @@ def retrieve_few_shot_examples(
     task_name: str,
     raw_content: str,
     description: str,
-    model_name: str = "gemini-3.1-pro-preview",
+    model_name: str = "nvidia/nemotron-3-super-120b-a12b",
 ) -> List[Dict]:
     """
     Retrieves Top-10 relevant examples from PaperBanana reference dataset.
@@ -403,7 +403,7 @@ def generate_figure_caption(
     description: str,
     figure_desc: str,
     base64_image: str = None,
-    model_name: str = "gemini-3.1-pro-preview",
+    model_name: str = "nvidia/nemotron-3-super-120b-a12b",
 ) -> str:
     """
     Generates a caption for the figure based on its final description and context.
@@ -469,7 +469,7 @@ def predict_figure_content(
     raw_content: str,
     description: str,
     examples: List[Dict],
-    model_name: str = "gemini-3.1-pro-preview",
+    model_name: str = "nvidia/nemotron-3-super-120b-a12b",
 ) -> str:
     """
     Predicts the detailed figure description using LLM and few-shot examples.
@@ -536,7 +536,7 @@ def style_figure_content(
     raw_content: str,
     description: str,
     figure_desc: str,
-    model_name: str = "gemini-3.1-pro-preview",
+    model_name: str = "nvidia/nemotron-3-super-120b-a12b",
 ) -> str:
     """
     Refines the basic figure description into a professionally styled description.
@@ -580,7 +580,7 @@ def critique_and_revise_figure(
     figure_desc: str,
     base64_image: str,
     round_idx: int,
-    model_name: str = "gemini-3.1-pro-preview",
+    model_name: str = "nvidia/nemotron-3-super-120b-a12b",
 ) -> Tuple[str, str]:
     """
     Critiques the generated figure and provides revised descriptions.
@@ -646,7 +646,7 @@ def critique_and_revise_figure(
 def generate_figure_visuals(
     task_name: str,
     figure_description: str,
-    model_name: str = "gemini-3.1-pro-preview",
+    model_name: str = "nvidia/nemotron-3-super-120b-a12b",
     image_model_name: str = "gemini-3-pro-image-preview",
     aspect_ratio: str = "16:9",
 ) -> str:
