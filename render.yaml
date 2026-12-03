@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: paper-orchestra-personal
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: APP_ACCESS_PASSWORD
+        sync: false
