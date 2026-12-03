@@ -173,7 +173,8 @@ class HybridLiteratureAgent:
         if not active_tasks:
             return
 
-        self._safe_print(f"   🔎 Phase 1a: Google Candidates Discovery (MaxPool=10)...")
+        provider = "Semantic Scholar" if is_nvidia_model(self.model_name) else "Google"
+        self._safe_print(f"   🔎 Phase 1a: {provider} Candidates Discovery (MaxPool=10)...")
         all_candidates_with_tasks = []
 
         with ThreadPoolExecutor(max_workers=10) as executor:  # Fast for Google Search!
@@ -194,7 +195,7 @@ class HybridLiteratureAgent:
                             )
                 except Exception as exc:
                     self._safe_print(
-                        f"      ❌ Google Search failed for '{task['focus'][:20]}...': {exc}"
+                        f"      ❌ Literature search failed for '{task['focus'][:20]}...': {exc}"
                     )
 
         self._safe_print(
@@ -204,7 +205,8 @@ class HybridLiteratureAgent:
 
         for item in all_candidates_with_tasks:
             # wait 1s per query to avoid SS rate limits!
-            time.sleep(1.0)
+            if not (isinstance(item["cand"], dict) and item["cand"].get("_s2_data")):
+                time.sleep(1.0)
             self._enrich_and_register_paper(
                 item["cand"], item["task"], registry, cutoff_date
             )
