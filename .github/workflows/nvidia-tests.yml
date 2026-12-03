@@ -1,0 +1,20 @@
+name: NVIDIA adapter tests
+on:
+  push:
+    branches: [main, "feat/nvidia-nim-provider"]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  adapter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install openai python-dotenv PyMuPDF
+      - run: python -m compileall -q utils methods autoraters frontend paper_writing_cli.py scripts tests
+      - run: python -m unittest discover -s tests -v
