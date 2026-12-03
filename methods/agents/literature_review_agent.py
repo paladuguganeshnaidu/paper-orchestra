@@ -26,7 +26,8 @@ from methods.prompts.literature_review_agent import (
     literature_review_agent_writter_prompt,
 )
 from utils.gemini_utils import call_gemini_with_contents, parse_gemini_latex_results
-from utils.scholar_utils import s2_title_search
+from utils.scholar_utils import s2_title_search, s2_relevance_search
+from utils.nvidia_utils import is_nvidia_model
 
 
 class CandidatePaper(BaseModel):
@@ -69,7 +70,7 @@ class HybridLiteratureAgent:
         latex_template_path: str,
         conference_guidelines_path: str,
         output_dir: str,
-        model_name: str = "gemini-3.1-pro-preview",
+        model_name: str = "nvidia/nemotron-3-super-120b-a12b",
         max_workers: int = 5,
     ):
         self.output_dir = output_dir
@@ -320,6 +321,7 @@ class HybridLiteratureAgent:
                     return candidates
                 retry_count += 1
             except Exception as e:
+                self._safe_print(f"Literature search failed: {type(e).__name__}")
                 retry_count += 1
         return []
 
@@ -335,7 +337,9 @@ class HybridLiteratureAgent:
                 return
 
         try:
-            s2_data = s2_title_search(cand_title, cand_year, cutoff_date)
+            s2_data = cand.get("_s2_data") if isinstance(cand, dict) else None
+            if not s2_data:
+                s2_data = s2_title_search(cand_title, cand_year, cutoff_date)
 
             if s2_data:
                 if not self._is_paper_allowed(s2_data, cutoff_date):
@@ -424,6 +428,17 @@ class HybridLiteratureAgent:
         return True
 
     def _discover_candidates(self, task, outline, cutoff_date) -> List[CandidatePaper]:
+        if is_nvidia_model(self.model_name):
+            papers = s2_relevance_search(task["focus"], cutoff_date)
+            candidates = [
+                {"title": p["title"], "year": p["year"],
+                 "reason": "Retrieved by Semantic Scholar relevance search",
+                 "_s2_data": p}
+                for p in papers
+                if p.get("title") and p.get("year") and p.get("abstract")
+                and self._is_paper_allowed(p, cutoff_date)
+            ]
+            return candidates[:1] if task.get("search_type") == "targeted" else candidates
         intro_plan = outline.get("intro_related_work_plan", {}).get(
             "introduction_strategy", {}
         )
